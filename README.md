@@ -1,129 +1,71 @@
 # dotemacs
 
-Configuração do Emacs 30.2 no estilo rexim/dotfiles (Tsoding): Emacs Lisp
-direto, use-package, keybinds nativos (sem evil-mode), foco em Java, Python,
-Go, JSON e Rust, com compile integrado e LSP via Eglot.
+Emacs 30.2 config: init.el + early-init.el + temas locais (gruber-*, claude-terminal).
+Use-package, sem evil, keybinds nativos. Java, Python, Go, JSON, Rust.
 
-## Arquivos rastreáveis
+## Arquivos
 
 | Arquivo | Papel |
 |---------|-------|
-| `init.el` | Configuração principal |
-| `early-init.el` | Boot: arquivos de pacote, GC alto e handlers de arquivo desligados durante a inicialização |
-| `*-theme.el` | Temas locais (gruber-* e claude-terminal) |
-| `README.md` | Este arquivo |
-| `.gitignore` | Ignora `elpa/`, caches e estado de sessão |
+| `init.el` | Config principal |
+| `early-init.el` | Boot: GC 256MB, handlers off no início |
+| `*-theme.el` | Temas locais (5 gruber + claude-terminal) |
+| `.gitignore` | Ignora elpa/, caches, histórico |
 
-## Pré-requisitos
+## O que tem
 
-- Emacs 30+ (testado com 30.2)
-- ripgrep (`rg`)
-- Python 3 (compile/run/test e `json.tool`)
-- Go (`go` e `gopls`)
-- Rust (`rustc`, `cargo`, `rust-analyzer` e `rustfmt`; opcionais para arquivo solto)
-- Java (JDK 17+; `jdtls` opcional para LSP, `javac`/Maven/Gradle para compile)
-- `emacs-vterm` (pacote do sistema, fornece o módulo do vterm)
+- **Completion**: vertico + orderless + marginalia (minibuffer), company (buffer)
+- **LSP**: Eglot (Python, Go, JSON, Java via jdtls, Rust via rust-analyzer)
+- **Lint**: Flycheck global + ponte flycheck-eglot (sem Flymake duplicado)
+- **Projeto**: Projectile
+- **Tema**: carrega o salvo em `custom-enabled-themes` (doom-gruvbox), sem ciclo
+- **Desktop**: restaura buffers/frames, reaplica tema
+- **Boot tuning**: GC 256MB, file-name-handler-alist nil até after-init-hook
 
-## Como instalar
+## Keybinds (C-c prefixo)
 
-1. Adicione `~/go/bin` e `~/.cargo/bin` ao PATH (o `init.el` já faz isso).
-2. Copie os arquivos para `~/.emacs.d/` e reinicie o Emacs.
-3. Na primeira inicialização o `use-package` e os pacotes do MELPA são baixados.
-
-## Estrutura
-
-- `use-package` com `:defer` para não travar o boot.
-- `company`, `projectile`, `magit`, `which-key` e temas carregados sob demanda.
-- Completion no minibuffer: `vertico` + `orderless` + `marginalia` (leve, sem
-  Ivy/Helm). O `company` continua cuidando do completion dentro do buffer.
-- Flycheck global com a ponte `global-flycheck-eglot-mode` (Flymake desligado
-  nos buffers gerenciados pelo Eglot, sem diagnóstico duplicado). Erros no ponto
-  via `flycheck-posframe` e popup de company via `company-box`.
-- `desktop-save-mode` restaura buffers/frames; o tema é reaplicado depois.
-- Tema inicial = `custom-enabled-themes` salvo pelo Customize (sem fallback
-  fixo). Para trocar manualmente, use `M-x load-theme`.
-
-## Comandos de apoio (sem keybind; chame por `M-x`)
-
-Nenhum destes altera atalhos: são comandos para experimentar antes de decidir
-um keybind. Adaptados das ideias da Spacemacs.
-
-| Comando | O que faz |
-|---------|-----------|
-| `dotfiles/rename-file-and-buffer` | renomeia arquivo e buffer juntos |
-| `dotfiles/delete-file-and-buffer` | manda o arquivo pra lixeira e mata o buffer |
-| `dotfiles/copy-file-name` | copia o caminho do arquivo atual |
-| `dotfiles/alternate-buffer` | pula pro buffer anterior nesta janela |
-| `dotfiles/toggle-maximize-buffer` | maximiza/restaura a janela atual |
-| `dotfiles/duplicate-line-or-region` | duplica linha ou região |
-| `dotfiles/smart-open-line` | abre linha abaixo e indenta |
-| `dotfiles/join-lines` | junta a linha atual com a próxima |
-| `dotfiles/switch-to-scratch-buffer` | vai pro `*scratch*` |
-| `dotfiles/switch-to-messages-buffer` | vai pro `*Messages*` |
-| `er/expand-region` | seleção semântica crescente |
-| `iedit-mode` | edita todas as ocorrências |
-| `string-inflection-all-cycle` | cicla camel/snake/kebab/UPPER |
-| `goto-last-change` | volta à última edição |
-| `move-text-up` / `move-text-down` | move linha/região |
-| `ace-window` | pula de janela por letra |
-| `helpful-at-point` | ajuda detalhada do símbolo |
-| `sudo-edit` / `restart-emacs` | editar como root / reiniciar limpo |
-
-## Keybinds principais
-
-| Keybind | Comando |
-|---------|---------|
+| Key | Comando |
+|-----|---------|
 | `C-c c` | compile |
 | `C-c k` | kill-compilation |
 | `C-c n` | next-error |
 | `C-c p` | previous-error |
 | `C-c f` | projectile-find-file |
-| `C-c s` | projectile-regexp (ou grep-find sem rg) |
-| `C-c v` | vterm no projeto |
-| `C-c V` | vterm no diretório atual |
+| `C-c s` | projectile-regexp / grep-find |
+| `C-c v` | vterm (root do projeto) |
+| `C-c V` | vterm (dir atual) |
 | `C-c C-t` | test |
 | `C-c C-e` | run |
 | `C-c C-f` | format |
-| `C-c j s` | alternar teste Java (main ⇄ test) |
-| `C-c m` | set-mark-command |
+| `C-c j s` | toggle Java main/test |
+
+## Navigation (preservados)
+
+| Key | Comando |
+|-----|---------|
 | `C-SPC` | forward-char |
 | `C-M-<left>` | backward-char |
-| `C-<right>` / `C-<left>` | palavra smart (fim da atual / início da próxima) |
+| `C-<right>` / `C-<left>` | palavra smart |
 | `M-<up>` / `M-<down>` | pular N linhas |
-| `C-=` / `C--` / `C-0` | zoom (aumentar / diminuir / resetar) |
+| `C-=` / `C--` / `C-0` | zoom |
 | `C-u` | universal-argument |
-| `C-c <left>` / `C-c <right>` | desfazer/refazer layout de janelas (winner) |
-| `C-x u` | repetir undo/outros comandos (repeat-mode) |
 
-## Compile / test / run por modo
+## Comandos extras (M-x)
 
-| Modo | compile (`C-c c`) | test (`C-c C-t`) | run (`C-c C-e`) | format (`C-c C-f`) |
-|------|-------------------|------------------|-----------------|--------------------|
-| Python | `python3 -m py_compile` | `pytest -q` | `python3 arquivo` | `black` |
-| Go | `go build ./...` | `go test ./...` | `go run arquivo` | `gofmt` |
-| Java | Maven/Gradle ou `javac` | runner Maven/Gradle | `main` do projeto | `eglot-format-buffer` (jdtls) |
-| JSON | `python3 -m json.tool` | — | — | — |
-| Rust (Cargo) | `cargo build` | `cargo test` | `cargo run` | `cargo fmt` |
-| Rust (solto) | `rustc arquivo -o bin` | `rustc --test` + bin | `rustc` + bin | `rustfmt` |
+`dotfiles/rename-file-and-buffer`, `dotfiles/delete-file-and-buffer`, `dotfiles/copy-file-name`, `dotfiles/alternate-buffer`, `dotfiles/toggle-maximize-buffer`, `dotfiles/duplicate-line-or-region`, `dotfiles/smart-open-line`, `dotfiles/join-lines`, `dotfiles/switch-to-scratch-buffer`, `dotfiles/switch-to-messages-buffer`, `er/expand-region`, `iedit-mode`, `string-inflection-all-cycle`, `goto-last-change`, `move-text-up/down`, `ace-window`, `helpful-at-point`, `sudo-edit`, `restart-emacs`
 
 ## Rust
 
-- `.rs` abre em `rust-ts-mode` (built-in no Emacs 30).
-- Eglot/rust-analyzer só liga quando existe um `Cargo.toml` acima do arquivo.
-- O perfil do rust-analyzer é enxuto (`check` desligado, sem build scripts,
-  sem proc macros, sem cache priming, `numThreads 2`, `lruCapacity 32`) para
-  não estourar a RAM em crates grandes.
-- Arquivo `.rs` solto continua compilando/rodando/testando via `rustc`.
+- `rust-ts-mode` (built-in 30)
+- rust-analyzer só com `Cargo.toml` acima; perfil enxuto (sem check/build-scripts/proc-macros)
+- `.rs` solto: compila/roda/testa via `rustc`
 
-## Servidores LSP (instale conforme precisar)
+## Pré-reqs
 
-- Python: `pip install python-lsp-server` (fornece `pylsp`)
-- Go: `gopls` (já em `~/go/bin/gopls`)
-- JSON: `vscode-json-language-server` ou equivalente
-- Java: JDK 17+ e `jdtls`
-- Rust: `rust-analyzer` (via `rustup component add rust-analyzer`)
+Emacs 30+, `rg`, Python 3, Go, Rust (`rustc`/`cargo`/`rust-analyzer`), Java 17+, `emacs-vterm` (sistema)
 
-## Primeira inicialização
+## Instalação
 
-A primeira abertura pode demorar: o `use-package` é baixado do MELPA e os
-demais pacotes são instalados automaticamente.
+1. `PATH` com `~/go/bin` e `~/.cargo/bin` (init.el já adiciona)
+2. Copie para `~/.emacs.d/`
+3. Reinicie — `use-package` baixa pacotes do MELPA na primeira vez
