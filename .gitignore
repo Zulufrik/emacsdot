@@ -1,0 +1,31 @@
+# Pacotes instalados via use-package/MELPA
+/elpa/
+/eln-cache/
+/tree-sitter/
+
+# Estado de sessão/desktop/histórico (gerado em runtime)
+/auto-save-list/
+/desktop/
+/eshell/
+/.emacs.desktop
+/.emacs.desktop.lock
+/session.*
+/history
+/places
+/recentf
+/tramp
+
+# Projectile
+/projectile-bookmarks.eld
+/projectile-frecency.eld
+
+# Backups/autosave/bytecode
+*~
+\#*\#
+.\#*
+*.elc
+
+# Customizações locais
+/custom.el
+/bookmarks
+/url/
